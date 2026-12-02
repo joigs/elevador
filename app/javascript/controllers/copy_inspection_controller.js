@@ -413,7 +413,10 @@ export default class extends Controller {
             em_rut: "RUT empresa mantenedora",
             nom_tec_man: "Nombre técnico mantenedor",
             tm_rut: "RUT técnico mantenedor",
-            inclusion: "Inclusión y accesibilidad universal"
+            inclusion: "Inclusión y accesibilidad universal",
+            past_number: "Número de informe anterior",
+            past_date: "Fecha informe anterior",
+            cert_ant_real: "Certificación anterior"
         }
 
         const detail = {

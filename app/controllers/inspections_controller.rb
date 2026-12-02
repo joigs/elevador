@@ -1180,7 +1180,7 @@ class InspectionsController < ApplicationController
       end
 
       if @anterior_og
-        @report.update!(cert_ant: "Si")
+        @report.update!(cert_ant: "Si", past_number: @report_og&.past_number, past_date: @report_og&.past_date, cert_ant_real: @report_og&.cert_ant_real)
         _black, black_revision = BlackInspectionBuilder.find_or_create!(@inspection)
         raise "No se pudo crear la revisión de la inspección anterior." unless black_revision
         BlackInspectionBuilder.replace_defects!(black_revision, @anterior_og[:revision], type_of)
@@ -1317,6 +1317,14 @@ class InspectionsController < ApplicationController
     anterior_og       = anterior_del_origen(@inspection_og, @report_og, @inspection)
     copiar_anterior   = anterior_og.present? && copiar_anterior_param?
     black_destino_rev = BlackInspectionBuilder.find_revision(@inspection)
+
+    if copiar_anterior && @report && @report_og
+      %i[past_number past_date cert_ant_real].each do |f|
+        current = @report.send(f)
+        source  = @report_og.send(f)
+        report_changes << { field: f.to_s, current: current, source: source, will_update: (current != source) }
+      end
+    end
 
     previous_summary = {
       available: anterior_og.present?,
