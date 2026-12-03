@@ -3,6 +3,29 @@ class HomeController < ApplicationController
   def index
     @user = Current.user
 
+
+############################################################        ELIMINAR
+
+    if Current.user.super && params[:export_rules] == "1"
+      export_path = Rails.root.join("tmp", "rules_grupos_1_2_3_#{Time.current.to_i}.json")
+      export_data = Group.where(id: [1, 2, 3]).flat_map do |g|
+        g.rules.includes(:ruletype).map do |r|
+          { grupo: g.id, id: r.id, code: r.code, ruletype: r.ruletype&.gygatype_number, level: r.level, ins_type: r.ins_type, point: r.point }
+        end
+      end
+      File.write(export_path, JSON.pretty_generate(export_data))
+      send_file export_path, type: "application/json", disposition: "attachment", filename: File.basename(export_path)
+      DeleteTempFileJob.set(wait: 5.minutes).perform_later(export_path.to_s)
+      return
+    end
+
+
+
+    ##################################################          ELIMINAR
+
+
+
+
     if @user.empresa != nil
       return redirect_to destino_inicial(@user)
     end
